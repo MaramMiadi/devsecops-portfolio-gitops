@@ -42,3 +42,9 @@ Le mode check soumet deux Pods en simulation côté serveur. Un refus interrompt
 Le mode dev prépare le mot de passe PostgreSQL s'il manque, limite le générateur à DEV et attend Synced et Healthy sur la révision publiée. Relever le nombre de réplicas avant et après le changement Git, puis tester le self-healing avec le script de mini-cv. Pour Q210, conserver les deux révisions et les deux digests API distincts.
 
 Pour le premier déploiement des autres environnements, préparer leurs namespaces et Secrets de lecture, puis promouvoir les deux digests dans Git. Utiliser le mode staging après DEV puis all après validation de k6 sur STAGING. Ces modes vérifient les digests des environnements ciblés avant de les ajouter. Le pipeline Jenkins gère les livraisons suivantes. Le mode status donne les révisions, les réplicas et les références déployées pour les captures. Aucun résultat de simulation ne vaut preuve de synchronisation.
+
+### Q212 à Q215 — Réservations CPU sur la VM à deux cœurs
+
+À la révision `08daa51`, quatre Pods de production restaient en attente avec `Insufficient cpu`. Les réservations atteignaient 2 000 mCPU pour 354 mCPU consommés au moment de la mesure. Les douze réplicas API et frontend des trois environnements auraient demandé 1 200 mCPU au total. Avec 25 mCPU par Pod, ils réservent désormais 300 mCPU. Cette valeur est propre au laboratoire et doit être réévaluée sous charge. La limite par conteneur reste à un cœur.
+
+Si la saturation empêche le Job de migration de démarrer, lancer `bash lab/cpu.sh` sur la VM. Ce script demande le redimensionnement des Pods API et frontend actifs encore à 100 mCPU pour débloquer la réconciliation. Argo CD applique ensuite les modèles de Pods définis dans Git. Vérifier avec `bash lab/sync.sh status` que les trois applications sont synchronisées et saines, avec 1, 2 et 3 réplicas prêts respectivement. En cas d’échec, examiner les événements et les Jobs avant de relancer une synchronisation.
