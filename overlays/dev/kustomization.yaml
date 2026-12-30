@@ -53,8 +53,8 @@ patches:
         value: dev.gitops.portfolio.local
 images:
   - name: docker.io/portfolio/api
-    newTag: bootstrap
+    digest: sha256:32bb76d46a2880a7afe509610f08d21a9d00b5cd6dd8bd3845abece5b3b24d44
     newName: 192.168.199.166:8443/portfolio/api
   - name: docker.io/portfolio/frontend
-    newTag: bootstrap
+    digest: sha256:e21f16a136169b6e4b46b5872b73dba7359bb2734d8a377c3a11db1cc852b8a5
     newName: 192.168.199.166:8443/portfolio/frontend
