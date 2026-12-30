@@ -6,6 +6,25 @@ Prérequis et procédure dans [mini-cv](https://github.com/MaramMiadi/mini-cv/tr
 
 Pour vérifier le rendu avant une modification, exécuter `kubectl kustomize overlays/dev`.
 
+## Q207 — Première synchronisation sur Ubuntu Server
+
+Sur le nœud K3s `ubuntu-server`, Cosign a vérifié les signatures GitHub Actions de la release v1.0.0 avec `--new-bundle-format=true`. Les mêmes digests ont ensuite reçu une signature avec la clé du laboratoire au format attendu par Kyverno. Les entrées Rekor sont 4652091015 pour l’API et 4652096122 pour le frontend. Kyverno a admis les deux Pods de contrôle en simulation. Argo CD a ensuite déployé les applications et PostgreSQL.
+
+À la [révision 9e8caf5](https://github.com/MaramMiadi/devsecops-portfolio-gitops/commit/9e8caf5), `portfolio-dev` est passé de `Synced / Progressing` à `Synced / Healthy`. Le frontend comptait deux réplicas prêts, l’API et PostgreSQL un chacun.
+
+![Q207 et Q208 avant modification sur la VM Ubuntu](lab/q207-ubuntu.webp)
+
+## Q208 — Observer la synchronisation automatique
+
+Dans [la configuration DEV](overlays/dev/kustomization.yaml), la consigne du frontend passe de deux à un. Les images, l’API, STAGING et PRODUCTION restent inchangés. Depuis la VM, actualiser le clone puis observer la révision et les réplicas sans déclencher de synchronisation manuelle.
+
+```bash
+git pull --ff-only origin main
+bash lab/observe-dev.sh
+```
+
+Le test attend la révision exacte du clone, les états Synced et Healthy et le nombre de réplicas disponibles prévu dans Git. La capture ci-dessus documente l’état initial.
+
 ## Q207 à Q215 — Synchronisation progressive sur K3s
 
 Sur la VM, exporter KUBECONFIG vers le fichier du laboratoire. Installer au préalable Argo CD, Kyverno et la politique portfolio-signatures. Le Secret de lecture harbor-read doit exister dans les namespaces ciblés. Les digests DEV de la révision d2bc13a proviennent de la release v1.0.0. Cette release est signée par le workflow GitHub. La politique du laboratoire attend la clé publique locale. Il faut donc vérifier l'admission avant le déploiement.

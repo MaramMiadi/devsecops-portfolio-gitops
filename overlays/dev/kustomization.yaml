@@ -5,7 +5,7 @@ resources:
   - ../../base
 replicas:
   - name: frontend
-    count: 2
+    count: 1
   - name: api
     count: 1
 patches:
